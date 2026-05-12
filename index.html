@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTF RSI Confluence — Crypto Scalp Dashboard</title>
+<meta name="description" content="Live multi-timeframe RSI confluence scalping dashboard for crypto, powered by Binance public API.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,15 85,85 15,85' fill='%2300e87a'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon"></div>
+    <div>
+      <h1>MTF RSI CONFLUENCE</h1>
+      <span>CRYPTO SCALP DASHBOARD</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="price-block">
+      <div class="price-label">LAST</div>
+      <div class="price-value" id="headerPrice">—</div>
+      <div class="price-change" id="headerChange">—</div>
+    </div>
+    <select class="pair-select" id="pairSelect">
+      <option value="BTCUSDT">BTC/USDT</option>
+      <option value="ETHUSDT">ETH/USDT</option>
+      <option value="SOLUSDT">SOL/USDT</option>
+      <option value="BNBUSDT">BNB/USDT</option>
+      <option value="XRPUSDT">XRP/USDT</option>
+      <option value="DOGEUSDT">DOGE/USDT</option>
+      <option value="ADAUSDT">ADA/USDT</option>
+      <option value="AVAXUSDT">AVAX/USDT</option>
+      <option value="LINKUSDT">LINK/USDT</option>
+      <option value="MATICUSDT">MATIC/USDT</option>
+    </select>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span id="liveBadge">CONNECTING</span>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+  <!-- RSI PANEL (spans 2 cols) -->
+  <div class="panel full-row" style="grid-row:1">
+    <div class="panel-title">MULTI-TIMEFRAME RSI MATRIX — 5 TIMEFRAME SCAN</div>
+    <div class="rsi-grid" id="rsiGrid"></div>
+  </div>
+
+  <!-- SIGNAL -->
+  <div class="panel" style="grid-row:2">
+    <div class="panel-title">ENTRY SIGNAL</div>
+    <div class="signal-box wait" id="signalBox">
+      <div class="signal-label">CONFLUENCE VERDICT</div>
+      <div class="signal-text wait" id="signalText">WAIT</div>
+      <div class="signal-tier" id="signalTier">— NO SETUP DETECTED —</div>
+      <div class="confluence-bar" id="confBar">
+        <div class="conf-dot" id="cd0"></div>
+        <div class="conf-dot" id="cd1"></div>
+        <div class="conf-dot" id="cd2"></div>
+        <div class="conf-dot" id="cd3"></div>
+        <div class="conf-dot" id="cd4"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div class="panel-title">RECENT 1M CANDLES</div>
+      <div class="candle-strip" id="candleStrip"></div>
+    </div>
+  </div>
+
+  <!-- TRADE LEVELS -->
+  <div class="panel" style="grid-row:2">
+    <div class="panel-title">TRADE LEVELS</div>
+    <div class="levels-grid">
+      <div class="level-card">
+        <div class="level-label">ENTRY PRICE</div>
+        <div class="level-value entry" id="lvlEntry">—</div>
+      </div>
+      <div class="level-card">
+        <div class="level-label">STOP LOSS (2.5× ATR 5M)</div>
+        <div class="level-value sl" id="lvlSL">—</div>
+      </div>
+      <div class="level-card">
+        <div class="level-label">TAKE PROFIT (1× ATR 5M)</div>
+        <div class="level-value tp" id="lvlTP">—</div>
+      </div>
+      <div class="level-card">
+        <div class="level-label">REWARD : RISK</div>
+        <div class="level-value rr" id="lvlRR">—</div>
+      </div>
+    </div>
+
+    <div class="atr-bar-wrap" style="margin-top:16px;">
+      <div class="atr-bar-label">
+        <span>ATR VOLATILITY (5M)</span>
+        <span id="atrVal">—</span>
+      </div>
+      <div class="atr-bar-track">
+        <div class="atr-bar-fill" id="atrBarFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="atr-bar-wrap" style="margin-top:12px;">
+      <div class="atr-bar-label">
+        <span>24H VOLUME</span>
+        <span id="volVal">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXIT MONITOR -->
+  <div class="panel" style="grid-row:3">
+    <div class="panel-title">EXIT MONITOR — 1H EMA20 + ATR BUFFER</div>
+    <div class="exit-row"><span class="exit-key">LAST CLOSE</span><span class="exit-val" id="exitClose">—</span></div>
+    <div class="exit-row"><span class="exit-key">1H EMA20</span><span class="exit-val" id="exitEma">—</span></div>
+    <div class="exit-row"><span class="exit-key">ATR THRESHOLD</span><span class="exit-val" id="exitAtr">—</span></div>
+    <div class="exit-row"><span class="exit-key">EMA DISTANCE</span><span class="exit-val" id="exitDist">—</span></div>
+    <div class="exit-row"><span class="exit-key">EXIT ORDER TYPE</span><span class="exit-val" style="color:var(--amber)">MARKET ORDER</span></div>
+    <div class="exit-status hold" id="exitStatus">⏸ HOLD POSITION</div>
+  </div>
+
+  <!-- SESSION TRACKER -->
+  <div class="panel" style="grid-row:3">
+    <div class="panel-title">SESSION TRACKER</div>
+    <div class="sessions" id="sessionCards"></div>
+    <div class="session-hint">
+      <span class="session-hint-head">BEST SCALP WINDOWS (UTC):</span><br>
+      London 08–10 · NY Open 13–15 · Overlap 13–17<br>
+      Crypto trades 24/7 — session bias still impacts liquidity
+    </div>
+  </div>
+
+  <!-- SIGNAL LOG -->
+  <div class="panel log-panel">
+    <div class="panel-title">SIGNAL LOG — BINANCE LIVE</div>
+    <div class="log-list" id="logList"></div>
+  </div>
+
+</div>
+
+<footer class="foot">
+  Data: <a href="https://binance-docs.github.io/apidocs/spot/en/" target="_blank" rel="noopener">Binance Public Spot API</a>
+  · No key required · 100% client-side
+  · <a href="https://github.com/AmeedShaik/crypto-scalp-dashboard" target="_blank" rel="noopener">Source on GitHub</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
